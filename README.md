@@ -1,102 +1,183 @@
 # NovaCV
 
-NovaCV is a CV management platform built as a final-year project. It helps users create, update, organize, and export CVs, with role-based tools for administrators.
+NovaCV est une plateforme web de gestion de CV développée dans le cadre d'un projet de fin d'études. Elle permet aux utilisateurs de créer, modifier, organiser et exporter leurs CV. Elle propose également des fonctionnalités spécifiques pour les administrateurs.
 
-## Features
+## Fonctionnalités
 
-- Account registration, login, password reset, and profile management.
-- Create, edit, view, and delete CVs with education, experience, skills, languages, and interests.
-- Download CVs as PDF and import or export CV data as XML.
-- Separate user and administrator access.
-- Administrator dashboard and CV activity history.
-- French and English interface.
-- Protected API endpoints for authenticated Sanctum clients.
+- Inscription, connexion, réinitialisation du mot de passe et gestion du profil.
+- Création, modification, consultation et suppression des CV.
+- Gestion des formations, expériences professionnelles, compétences, langues et centres d'intérêt.
+- Exportation des CV au format PDF.
+- Importation et exportation des données des CV au format XML.
+- Séparation des accès entre utilisateurs et administrateurs.
+- Tableau de bord administrateur et historique des activités liées aux CV.
+- Interface disponible en français et en anglais.
+- API protégée par Laravel Sanctum pour les utilisateurs authentifiés.
 
-## Technology
+## Technologies utilisées
 
-- Laravel 9 and PHP
-- Blade, Bootstrap, HTML, and CSS
-- MySQL
-- Vite for frontend assets
-- Laravel Sanctum for API authentication
-- DomPDF for PDF exports
+- **Backend :** Laravel 9, PHP
+- **Frontend :** Blade, Bootstrap, HTML, CSS
+- **Base de données :** MySQL
+- **Gestion des ressources frontend :** Vite
+- **Authentification API :** Laravel Sanctum
+- **Génération PDF :** DomPDF
 
-## Requirements
+## Prérequis
 
-- PHP version supported by the project (`^8.0.2`) and the PHP extensions required by Laravel, DomPDF, and MySQL.
+Avant l'installation, assurez-vous de disposer des éléments suivants :
+
+- PHP (version `^8.0.2`) et les extensions nécessaires à Laravel, DomPDF et MySQL.
 - Composer
-- Node.js and npm
+- Node.js et npm
 - MySQL
 
-The database migrations include MySQL stored procedures and triggers. Use MySQL for a complete installation; SQLite is not a drop-in replacement for these features.
+**Important :** Les migrations de la base de données utilisent des procédures stockées et des déclencheurs MySQL. SQLite ne peut pas remplacer directement ces fonctionnalités.
 
-## Local installation
+## Installation locale
 
-1. Install PHP dependencies:
+### 1. Installer les dépendances PHP
 
-   ```sh
-   composer install
-   ```
+```bash
+composer install
+```
 
-2. Create the local environment file:
+### 2. Créer le fichier d'environnement
 
-   ```sh
-   cp .env.example .env
-   ```
+Sous Windows PowerShell :
 
-   On Windows PowerShell, use `Copy-Item .env.example .env`.
+```powershell
+Copy-Item .env.example .env
+```
 
-3. Configure `.env` with the local application database and mail settings. Keep secrets out of source control.
-4. Create an empty MySQL database for this installation. Do not point a new installation at a database containing data you need to preserve.
-5. Generate the application key:
+### 3. Configurer la base de données
 
-   ```sh
-   php artisan key:generate
-   ```
+Modifiez le fichier `.env` pour configurer :
 
-6. Install and build frontend assets:
+- Les paramètres de connexion à la base de données MySQL.
+- Les paramètres de messagerie de l'application.
 
-   ```sh
-   npm install
-   npm run build
-   ```
+Ne placez jamais de données sensibles dans le système de contrôle de version.
 
-7. For a new, empty application database only, apply the schema and create the public storage link:
+### 4. Créer une base de données
 
-   ```sh
-   php artisan migrate
-   php artisan storage:link
-   ```
+Créez une nouvelle base de données MySQL vide pour cette installation.
 
-8. Start the local development server:
+N'utilisez pas une base de données contenant des données que vous souhaitez conserver.
 
-   ```sh
-   php artisan serve
-   ```
+### 5. Générer la clé de l'application
 
-Register a standard user through the application. Administrator access should be provisioned through a controlled process; do not use a shared or hard-coded password.
+```bash
+php artisan key:generate
+```
 
-## Database and test safety
+### 6. Installer les dépendances frontend
 
-- Never run migrations or seeders against a database containing data you need to preserve without first reviewing the migration and taking a backup.
-- Review `database/seeders/DatabaseSeeder.php` before using any seeder. It creates an administrator and demonstration CV data; do not run it against a real or shared database. The administrator receives a random password displayed once in the seeder output. If you previously ran an older version of this seeder, change or remove the old `admin@test.com` account before exposing the application.
-- To add sample records to the local development site, run `php artisan db:seed --class="Database\\Seeders\\DemoDataSeeder"`. This dedicated seeder only runs against `gestion_cv` on `127.0.0.1:3307` in the local environment, adds eight fictional user profiles and up to sixteen CVs with their sections, and is safe to run again without duplicating them. It does not create administrator accounts.
-- PHPUnit is configured for the separate local MySQL database `gestion_cv_test` on `127.0.0.1:3307`, using the dedicated account `gestion_cv_test_user`.
-- Before running PHPUnit, create that database and a MySQL account with privileges only on that database. Copy `.env.testing.example` to `.env.testing`, generate a unique test key with `php artisan key:generate --env=testing`, and enter the test account's password there. Never copy the application `APP_KEY` or production database credentials into this file.
-- The test bootstrap refuses to start without `.env.testing` and blocks the suite unless its database connection matches the isolated test configuration. Several feature tests use `RefreshDatabase` and can reset tables in the configured test database.
-- Never configure PHPUnit to use `gestion_cv` or production credentials. `.env.testing` is excluded from Git.
+```bash
+npm install
+```
 
-## API access
+Puis compiler les ressources :
 
-The CV API endpoints require a valid Sanctum token. Ordinary users can access their own CVs; administrators can access all CVs. Do not expose personal CV data in public clients.
+```bash
+npm run build
+```
 
-XML import/export tools are administrator-only. XML exports are streamed to the administrator and are not retained as files on the server.
+### 7. Exécuter les migrations
 
-## Project structure
+Uniquement sur une nouvelle base de données vide, après vérification des migrations :
 
-- `app/Http/Controllers` — application request handling.
-- `app/Models` — users, CVs, and CV sections.
-- `database/migrations` — MySQL schema, procedure, and trigger definitions.
-- `resources/views` — Blade pages and PDF layouts.
-- `routes` — web and API routes.
-- `tests` — PHPUnit unit and feature tests.
+```bash
+php artisan migrate
+```
+
+Créer ensuite le lien de stockage public :
+
+```bash
+php artisan storage:link
+```
+
+### 8. Démarrer le serveur
+
+```bash
+php artisan serve
+```
+
+Créez un compte utilisateur standard directement depuis l'application.
+
+L'accès administrateur doit être géré par un processus contrôlé. N'utilisez jamais de mot de passe partagé ou codé en dur.
+
+## Sécurité de la base de données et des tests
+
+- N'exécutez jamais de migrations ou de seeders sur une base de données contenant des données importantes sans avoir préalablement examiné les scripts et effectué une sauvegarde.
+- Examinez attentivement `database/seeders/DatabaseSeeder.php` avant toute utilisation. Ce seeder crée un compte administrateur et des données de démonstration. Il ne doit pas être exécuté sur une base de données réelle ou partagée.
+- Le compte administrateur créé par ce seeder reçoit un mot de passe aléatoire affiché une seule fois dans la sortie du programme.
+- Si une ancienne version du seeder a déjà été utilisée, modifiez ou supprimez l'ancien compte `admin@test.com` avant le déploiement.
+- Pour ajouter des données fictives à l'environnement de développement local, utilisez :
+
+```bash
+php artisan db:seed --class="Database\\Seeders\\DemoDataSeeder"
+```
+
+Ce seeder est limité à la base locale `gestion_cv`, sur `127.0.0.1:3307`. Il ajoute huit profils utilisateurs fictifs et jusqu'à seize CV avec leurs sections. Il peut être exécuté plusieurs fois sans créer de doublons et ne crée aucun compte administrateur.
+
+### Configuration des tests
+
+PHPUnit est configuré pour utiliser une base de données MySQL distincte :
+
+- **Base de données :** `gestion_cv_test`
+- **Hôte :** `127.0.0.1`
+- **Port :** `3307`
+- **Utilisateur :** `gestion_cv_test_user`
+
+Avant d'exécuter PHPUnit :
+
+1. Créez la base de données de test.
+2. Créez un compte MySQL disposant uniquement des privilèges nécessaires sur cette base.
+3. Copiez `.env.testing.example` vers `.env.testing`.
+4. Configurez les identifiants de la base de test dans `.env.testing`.
+5. Générez une clé de test unique :
+
+```bash
+php artisan key:generate --env=testing
+```
+
+6. Exécutez les tests :
+
+```bash
+phpunit
+```
+
+**Attention :**
+
+- Ne copiez jamais les identifiants de production dans `.env.testing`.
+- Ne configurez jamais PHPUnit pour utiliser la base de données de production `gestion_cv`.
+- Le démarrage des tests est bloqué si la configuration de la base de données de test isolée n'est pas respectée.
+- Plusieurs tests utilisent `RefreshDatabase` et peuvent réinitialiser les tables de la base de données de test.
+- Le fichier `.env.testing` est exclu de Git.
+
+## Accès à l'API
+
+L'accès à l'API nécessite un jeton Sanctum valide.
+
+- Les utilisateurs peuvent consulter leurs propres CV.
+- Les administrateurs peuvent consulter l'ensemble des CV.
+- Les outils d'importation et d'exportation XML sont réservés aux administrateurs.
+- Les exportations XML sont transmises directement à l'administrateur et ne sont pas conservées sous forme de fichiers sur le serveur.
+
+Ne publiez jamais de données personnelles contenues dans les CV.
+
+## Structure du projet
+
+| Dossier | Description |
+|---|---|
+| `app/Http/Controllers` | Gestion des requêtes et traitement des fonctionnalités |
+| `app/Models` | Modèles des utilisateurs, CV et sections |
+| `database/migrations` | Schémas, procédures stockées et déclencheurs MySQL |
+| `resources/views` | Pages Blade et mises en page PDF |
+| `routes` | Routes web et API |
+| `tests` | Tests unitaires et fonctionnels PHPUnit |
+
+---
+
+**NovaCV — Plateforme de gestion de CV**
